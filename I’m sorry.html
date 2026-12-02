@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>I’m sorry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+:root{
+  --desk:#e59ab6; --paper:#fff6f9; --ink:#a3235b; --ink-soft:#c06a93; --red:#e8408a;
+  --rule:#f4c3d6; --margin:#f08fb0; --tape:rgba(255,205,225,.8);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--desk:#3b2230; --paper:#f6e6ec; --rule:#e3b5c8; --tape:rgba(240,190,210,.7)}
+}
+:root[data-theme="dark"]{--desk:#3b2230; --paper:#f6e6ec; --rule:#e3b5c8; --tape:rgba(240,190,210,.7)}
+*{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0;min-height:100%;background:var(--desk);
+  background-image:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.5px);background-size:7px 7px;
+  display:flex;justify-content:center;align-items:flex-start;padding:34px 14px 60px;
+  font-family:"Caveat","Segoe Print","Bradley Hand",cursive;color:var(--ink);
+}
+.paper{
+  position:relative;width:100%;max-width:560px;background:var(--paper);
+  transform:rotate(-.8deg);box-shadow:0 2px 0 rgba(0,0,0,.08),0 18px 40px rgba(0,0,0,.28);
+  padding:44px 26px 40px 74px;
+  background-image:repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px);
+  background-position:0 20px;
+}
+.paper::before{content:"";position:absolute;left:54px;top:0;bottom:0;width:2px;background:var(--margin)}
+.paper::after{content:"";position:absolute;top:-14px;left:50%;width:110px;height:30px;background:var(--tape);transform:translateX(-50%) rotate(2deg)}
+h1{
+  margin:0;font-family:"Nanum Pen Script","Caveat",cursive;font-weight:400;font-size:clamp(68px,20vw,104px);
+  line-height:72px;color:var(--red);min-height:72px;letter-spacing:.02em;
+}
+.under{display:block;width:min(300px,80%);height:24px;margin:-2px 0 18px -4px;overflow:visible}
+.under path{fill:none;stroke:var(--red);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.under.draw path{transition:stroke-dashoffset .9s ease-out;stroke-dashoffset:0}
+.line{font-size:27px;line-height:36px;margin:0 0 36px;min-height:36px}
+.line.ko{font-family:"Nanum Pen Script","Caveat",cursive;font-size:34px;line-height:36px}
+.line.tr{font-size:21px;color:var(--ink-soft);margin-top:-36px;padding-top:0}
+.line.tr{margin-bottom:36px}
+.line.sign{text-align:right;font-size:30px;padding-right:6px}
+.actions{display:flex;gap:18px;align-items:center;flex-wrap:wrap;min-height:84px;padding-top:6px}
+.actions[hidden],.reply[hidden]{display:none}
+.btn{
+  font:inherit;font-size:27px;cursor:pointer;color:var(--ink);background:transparent;
+  border:2.5px solid var(--ink);padding:6px 22px 8px;
+  border-radius:255px 15px 225px 15px/15px 225px 15px 255px;
+}
+.btn:focus-visible{outline:3px dashed var(--red);outline-offset:4px}
+.yes{background:var(--ink);color:var(--paper);transform-origin:left center;transition:transform .25s}
+.no{transition:opacity .4s}
+.no.fly{position:fixed;z-index:5;transition:left .18s,top .18s,opacity .4s;background:var(--paper)}
+.no.gone{opacity:0;pointer-events:none}
+.reply{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+.reply h2{font-family:"Nanum Pen Script","Caveat",cursive;font-weight:400;font-size:72px;line-height:72px;margin:0;color:var(--red);transform:rotate(-2deg)}
+.reply p{font-size:27px;line-height:36px;margin:0 0 36px}
+@keyframes pop{from{opacity:0;transform:scale(.85) rotate(-3deg)}to{opacity:1;transform:none}}
+.skip{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));text-align:center;font-size:20px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);opacity:.85;pointer-events:none;transition:opacity .5s}
+.skip.off{opacity:0}
+.heart{position:fixed;bottom:-40px;color:var(--red);pointer-events:none;z-index:9;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+@media (max-width:420px){.paper{padding-left:60px;padding-right:18px}.paper::before{left:42px}.line{font-size:25px}}
+@media (prefers-reduced-motion:reduce){.reply{animation:none}.under.draw path{transition:none}.heart{display:none}}
+</style>
+</head>
+<body>
+<main class="paper" id="paper">
+  <h1 id="title" lang="ko"></h1>
+  <svg class="under" id="under" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15 C 60 3, 130 23, 200 9 S 270 12 296 5"/></svg>
+  <div id="text" aria-live="polite"></div>
+  <div class="actions" id="actions" hidden>
+    <button class="btn yes" id="yes">Yes, I forgive you</button>
+    <button class="btn no" id="no">Not yet</button>
+  </div>
+  <div class="reply" id="reply" hidden>
+    <h2 lang="ko">고마워</h2>
+    <p>Thank you. I’ll do better, and I’ll show you instead of just saying it.</p>
+    <p class="ko" lang="ko" style="font-family:'Nanum Pen Script','Caveat',cursive;font-size:34px">사랑해, 진짜로.</p>
+    <p style="font-size:21px;color:var(--ink-soft);margin-top:-36px">I love you, for real.</p>
+  </div>
+</main>
+<div class="skip" id="skip">tap to skip</div>
+
+<script>
+// Put her name and yours here.
+var HER = "Dami";
+var ME = "";
+
+var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var skipped = reduce;
+var sleep = function(ms){ return new Promise(function(r){ setTimeout(r, skipped ? 0 : ms); }); };
+
+var lines = [
+  {t: HER ? "Hey " + HER + "," : "Hey you,"},
+  {t: "I rewrote this about ten times. Every version sounded smarter than I felt, so here’s the plain one."},
+  {t: "I’m sorry. I messed up, and I know it hurt you."},
+  {t: "You didn’t deserve that. “I didn’t mean to” doesn’t fix anything, so I won’t hide behind it."},
+  {t: "정말 미안해요. 제가 잘못했어요.", c: "ko"},
+  {t: "I’m really sorry. It was my fault.", c: "tr"},
+  {t: "I’ll listen better. Phone down, eyes on you, no half answers."},
+  {t: "Nothing I was upset about was worth one of your smiles."},
+  {t: "용서해 줄래?", c: "ko"},
+  {t: "Will you forgive me?", c: "tr"},
+  {t: ME ? "— " + ME : "— me", c: "sign"}
+];
+
+async function typeInto(el, text, speed){
+  for (var i = 0; i < text.length; i++){
+    if (skipped){ el.textContent = text; return; }
+    el.textContent = text.slice(0, i + 1);
+    await sleep(speed + Math.random() * 30);
+  }
+}
+
+async function run(){
+  var title = document.getElementById("title");
+  await sleep(500);
+  await typeInto(title, "미안해", 220);
+  document.getElementById("under").classList.add("draw");
+  await sleep(1100);
+  var box = document.getElementById("text");
+  for (var i = 0; i < lines.length; i++){
+    var p = document.createElement("p");
+    p.className = "line" + (lines[i].c ? " " + lines[i].c : "");
+    if (lines[i].c === "ko") p.lang = "ko";
+    box.appendChild(p);
+    await typeInto(p, lines[i].t, 42);
+    await sleep(lines[i].c === "ko" ? 250 : 550);
+  }
+  title.textContent = "미안해";
+  document.getElementById("skip").classList.add("off");
+  document.getElementById("under").classList.add("draw");
+  document.getElementById("actions").hidden = false;
+}
+
+document.getElementById("paper").addEventListener("click", function(){ skipped = true; });
+run();
+
+// the "Not yet" button runs away
+var yes = document.getElementById("yes"), no = document.getElementById("no");
+var tries = 0, labels = ["Are you sure?", "Please?", "I’ll bring food", "Okay now?", "…"];
+function dodge(e){
+  if (e && e.preventDefault) e.preventDefault();
+  if (tries >= labels.length){ no.classList.add("gone"); return; }
+  no.textContent = labels[tries];
+  tries++;
+  yes.style.transform = "scale(" + Math.min(1 + tries * 0.1, 1.5) + ")";
+  yes.style.marginRight = (tries * 8) + "px";
+  var w = no.offsetWidth, h = no.offsetHeight;
+  no.classList.add("fly");
+  no.style.left = Math.max(8, Math.random() * (innerWidth - w - 16)) + "px";
+  no.style.top = Math.max(8, Math.random() * (innerHeight - h - 16)) + "px";
+  if (tries >= labels.length) setTimeout(function(){ no.classList.add("gone"); }, 900);
+}
+no.addEventListener("pointerenter", dodge);
+no.addEventListener("click", dodge);
+
+yes.addEventListener("click", function(){
+  document.getElementById("actions").hidden = true;
+  no.classList.add("gone");
+  var r = document.getElementById("reply");
+  r.hidden = false;
+  r.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "center"});
+  if (reduce) return;
+  for (var i = 0; i < 34; i++){
+    var h = document.createElement("span");
+    h.className = "heart";
+    h.textContent = "♥";
+    h.style.left = (Math.random() * 100) + "vw";
+    h.style.fontSize = (16 + Math.random() * 28) + "px";
+    h.style.animationDuration = (3 + Math.random() * 3) + "s";
+    h.style.animationDelay = (Math.random() * 1.6) + "s";
+    document.body.appendChild(h);
+    setTimeout(function(el){ el.remove(); }.bind(null, h), 7000);
+  }
+});
+</script>
+</body>
+</html>
